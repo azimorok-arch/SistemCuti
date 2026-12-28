@@ -3,194 +3,892 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HRD Dashboard - Sistem Cuti ESEMKA</title>
+  <title>HRD Dashboard - HRMS ESEMKA</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="config.js"></script>
   <script src="api.js"></script>
   <style>
-    :root {
-      --primary: #1e3c72;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-    }
-    * { box-sizing: border-box; }
+    /* ===== BASE ===== */
     body {
-      margin: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background: #f0f2f5;
+      font-family: 'Inter', sans-serif;
+      color: #334155;
     }
-    .topbar {
-      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-      color: #fff;
-      padding: 16px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+
+    /* ===== NAVBAR ===== */
+    .navbar-custom {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
     }
-    .topbar h1 { margin: 0; font-size: 1.15rem; }
-    .nav-link {
-      color: #fff;
-      text-decoration: none;
-      font-size: 0.84rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.16);
-    }
-    .container { max-width: 1200px; margin: 22px auto; padding: 0 16px 40px; }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    input {
-      padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      min-width: 240px;
-    }
-    button {
+
+    /* ===== STAT CARDS ===== */
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
       border: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-4px); }
+    .icon-box {
+      width: 48px; height: 48px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+    }
+
+    /* ===== TABLE VIEW ===== */
+    .table-container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+      overflow: hidden;
+      margin-bottom: 50px;
+    }
+    .table thead {
+      background: #f8fafc;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+    .table td { vertical-align: middle; padding: 14px 16px; font-size: 0.9rem; }
+    .status-badge {
+      font-size: 0.75rem;
+      padding: 4px 12px;
+      border-radius: 50px;
+      font-weight: 600;
+      display: inline-block;
+      min-width: 85px;
+      text-align: center;
+    }
+    .bg-approved  { background: #dcfce7; color: #166534; }
+    .bg-pending   { background: #fef9c3; color: #854d0e; }
+    .bg-rejected  { background: #fee2e2; color: #991b1b; }
+    .bg-autoskip  { background: #ede9fe; color: #5b21b6; }
+
+    /* ===== SEARCH & FILTER BAR ===== */
+    .toolbar-input {
       border-radius: 8px;
-      padding: 9px 14px;
+      border: 1px solid #e2e8f0;
+      padding: 7px 13px;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .toolbar-input:focus { border-color: #3b82f6; }
+    #searchBox { width: 220px; }
+    #statusFilter { width: 155px; }
+
+    /* ===== TAB SWITCHER ===== */
+    .view-tab {
+      border: none;
+      background: #f1f5f9;
+      color: #64748b;
+      padding: 7px 20px;
+      border-radius: 8px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      background: #2563eb;
+      transition: all 0.15s;
+    }
+    .view-tab.active {
+      background: #3b82f6;
       color: #fff;
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+
+    /* ===== CALENDAR ===== */
+    .calendar-wrapper {
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
       overflow: hidden;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      margin-bottom: 50px;
     }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #f8fafc; color: #475569; font-weight: 700; white-space: nowrap; }
-    .pill {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .cal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .cal-nav-btn {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 8px;
+      width: 36px; height: 36px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+      color: #334155;
+    }
+    .cal-nav-btn:hover { background: #dbeafe; color: #2563eb; }
+    .cal-today-btn {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 5px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #2563eb;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .cal-today-btn:hover { background: #dbeafe; }
+
+    /* Day-of-week header */
+    .cal-dow-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .cal-dow-cell {
+      text-align: center;
+      padding: 10px 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+    }
+    .cal-dow-cell.weekend { color: #ef4444; }
+
+    /* Date grid */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+    .cal-cell {
+      min-height: 100px;
+      border-right: 1px solid #f1f5f9;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 6px;
+      cursor: default;
+      transition: background 0.1s;
+      position: relative;
+    }
+    .cal-cell:hover { background: #f8faff; }
+    .cal-cell.has-event { cursor: pointer; }
+    .cal-cell.has-event:hover { background: #eff6ff; }
+    .cal-cell.other-month { background: #fafafa; }
+    .cal-cell.today .cal-date-num {
+      background: #3b82f6;
+      color: white;
+      border-radius: 50%;
+      width: 26px; height: 26px;
+      display: flex; align-items: center; justify-content: center;
       font-weight: 700;
     }
-    .pill.ok { background: #dcfce7; color: #166534; }
-    .pill.wait { background: #fef3c7; color: #92400e; }
-    .pill.no { background: #fee2e2; color: #991b1b; }
-    .muted { color: var(--muted); padding: 20px; text-align: center; }
+    .cal-cell.weekend-cell .cal-date-num { color: #ef4444; }
+    .cal-date-num {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+      width: 26px; height: 26px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cal-cell.other-month .cal-date-num { color: #cbd5e1; }
+
+    /* Employee chips inside calendar cell */
+    .emp-chip {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 20px;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .more-chip {
+      display: block;
+      font-size: 0.65rem;
+      color: #64748b;
+      font-weight: 600;
+      padding: 1px 4px;
+    }
+
+    /* ===== LEGEND ===== */
+    .legend-dot {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    /* ===== DETAIL MODAL ===== */
+    .modal-day-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #1e293b;
+    }
+    .emp-detail-card {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-left: 4px solid;
+    }
+    .emp-detail-name { font-weight: 700; font-size: 0.95rem; }
+    .emp-detail-meta { font-size: 0.8rem; color: #64748b; margin-top: 2px; }
+    .emp-detail-reason {
+      font-size: 0.82rem;
+      color: #334155;
+      margin-top: 5px;
+      font-style: italic;
+    }
+
+    /* ===== COUNT BADGE on day ===== */
+    .count-badge {
+      position: absolute;
+      top: 6px; right: 6px;
+      background: #ef4444;
+      color: white;
+      font-size: 0.6rem;
+      font-weight: 700;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      display: none;
+    }
+
+    /* ===== REFRESH BTN ===== */
+    .refresh-btn { border-radius: 8px; font-weight: 600; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <h1>HRD DASHBOARD - SISTEM CUTI ESEMKA</h1>
-    <div style="display:flex;gap:10px;align-items:center;">
-      <span id="totalBadge" style="font-size:0.84rem;opacity:0.9;">Memuat...</span>
-      <a href="index.html" class="nav-link">Form Pengajuan</a>
-    </div>
-  </header>
 
-  <main class="container">
-    <div class="toolbar">
-      <input type="search" id="searchInput" placeholder="Cari nama, divisi, atau ID...">
-      <button type="button" id="btnRefresh">Refresh Data</button>
-    </div>
+  <!-- NAVBAR -->
+  <nav class="navbar-custom mb-4 shadow-sm">
+    <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <h5 class="fw-bold mb-0 text-primary">HRMS <span class="text-dark">ESEMKA</span></h5>
+        <small class="text-muted">Monitoring Pengajuan Cuti</small>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <!-- Tab Switcher -->
+        <div class="d-flex gap-1" id="viewTabs">
+          <button class="view-tab active" onclick="switchView('table')" id="tabTable">📋 Tabel</button>
+          <button class="view-tab" onclick="switchView('calendar')" id="tabCalendar">📅 Kalender</button>
+        </div>
 
-    <div class="card">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nama</th>
-              <th>Divisi</th>
-              <th>Tanggal Cuti</th>
-              <th>Durasi</th>
-              <th>Alasan</th>
-              <th>Backup</th>
-              <th>Supervisor</th>
-              <th>Atasan</th>
-              <th>HRD</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody">
-            <tr><td colspan="10" class="muted">Memuat data...</td></tr>
-          </tbody>
-        </table>
+        <!-- Search & Filter (hanya di mode Tabel) -->
+        <div id="tableToolbar" class="d-flex gap-2">
+          <input type="text" id="searchBox" class="toolbar-input" oninput="filterTable()" placeholder="🔍 Cari nama/divisi...">
+          <select id="statusFilter" class="toolbar-input" onchange="filterTable()">
+            <option value="">Semua Status</option>
+            <option value="pending">⏳ Pending</option>
+            <option value="approved">✅ Disetujui</option>
+            <option value="rejected">❌ Ditolak</option>
+          </select>
+        </div>
+
+        <button onclick="loadData()" class="btn btn-primary refresh-btn px-4">
+          <span id="btnText">Refresh Data</span>
+        </button>
       </div>
     </div>
-  </main>
+  </nav>
+
+  <div class="container-fluid px-4">
+
+    <!-- STAT CARDS -->
+    <div class="row mb-4">
+      <div class="col-6 col-md-3 mb-3">
+        <div class="stat-card">
+          <div class="icon-box bg-primary text-white">📋</div>
+          <div class="text-muted small fw-bold">TOTAL PENGAJUAN</div>
+          <h3 class="fw-bold mb-0" id="totalCuti">0</h3>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 mb-3">
+        <div class="stat-card">
+          <div class="icon-box bg-warning text-dark">⏳</div>
+          <div class="text-muted small fw-bold">PROSES (PENDING)</div>
+          <h3 class="fw-bold mb-0" id="pendingCuti">0</h3>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 mb-3">
+        <div class="stat-card">
+          <div class="icon-box bg-success text-white">✅</div>
+          <div class="text-muted small fw-bold">DISETUJUI HRD</div>
+          <h3 class="fw-bold mb-0" id="approvedCuti">0</h3>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 mb-3">
+        <div class="stat-card">
+          <div class="icon-box bg-danger text-white">🚫</div>
+          <div class="text-muted small fw-bold">DITOLAK</div>
+          <h3 class="fw-bold mb-0" id="rejectedCuti">0</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TABLE VIEW ===================== -->
+    <div id="tableView">
+      <div class="table-container">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0" id="cutiTable">
+            <thead>
+              <tr>
+                <th width="23%">Karyawan</th>
+                <th width="22%">Detail Cuti &amp; Alasan</th>
+                <th width="13%" class="text-center">Supervisor</th>
+                <th width="13%" class="text-center">Atasan</th>
+                <th width="13%" class="text-center">HRD (Final)</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr><td colspan="5" class="text-center py-5">
+                <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+                Menghubungkan ke database...
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== CALENDAR VIEW ===================== -->
+    <div id="calendarView" class="d-none">
+      <div class="calendar-wrapper">
+        <!-- Calendar Header -->
+        <div class="cal-header">
+          <div class="d-flex align-items-center gap-3">
+            <button class="cal-nav-btn" onclick="shiftMonth(-1)">&#8249;</button>
+            <span class="cal-title" id="calTitle">November 2026</span>
+            <button class="cal-nav-btn" onclick="shiftMonth(1)">&#8250;</button>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button class="cal-today-btn" onclick="goToToday()">Hari Ini</button>
+            <!-- Legend -->
+            <div class="d-none d-md-flex align-items-center gap-2 ms-3" style="font-size:0.75rem; color:#64748b;">
+              <span class="legend-dot" style="background:#3b82f6;"></span>Hari Ini
+              <span class="legend-dot ms-2" style="background:#22c55e;"></span>Ada Cuti
+            </div>
+          </div>
+        </div>
+
+        <!-- Day of Week Header -->
+        <div class="cal-dow-row">
+          <div class="cal-dow-cell weekend">Min</div>
+          <div class="cal-dow-cell">Sen</div>
+          <div class="cal-dow-cell">Sel</div>
+          <div class="cal-dow-cell">Rab</div>
+          <div class="cal-dow-cell">Kam</div>
+          <div class="cal-dow-cell">Jum</div>
+          <div class="cal-dow-cell weekend">Sab</div>
+        </div>
+
+        <!-- Calendar Grid -->
+        <div class="cal-grid" id="calGrid">
+          <!-- Generated by JS -->
+        </div>
+
+        <!-- Summary bar -->
+        <div class="d-flex align-items-center gap-3 px-4 py-3 border-top" style="font-size:0.8rem; color:#64748b; background:#fafafa;">
+          <span>📊 Bulan ini: <strong id="calMonthTotal">0</strong> pengajuan cuti approved</span>
+          <span class="ms-auto text-muted" style="font-size:0.72rem;">Klik tanggal untuk detail</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+  <!-- ===== DETAIL MODAL ===== -->
+  <div class="modal fade" id="dayModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-0 pb-0">
+          <div>
+            <div class="modal-day-title" id="modalDayTitle">Senin, 01 Nov 2026</div>
+            <div class="text-muted" style="font-size:0.8rem;" id="modalSubtitle">0 karyawan cuti</div>
+          </div>
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-3" id="modalBody">
+          <!-- Cards inserted by JS -->
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button class="btn btn-sm btn-light" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
   <script>
-    const { apiCall, escapeHtml } = window.CutiApi;
-    let allRows = [];
+  const { apiCall, escapeHtml } = window.CutiApi;
 
-    function statusPill(val) {
-      const s = String(val || 'Pending');
-      const low = s.toLowerCase();
-      let cls = 'wait';
-      if (low.includes('approved')) cls = 'ok';
-      else if (low.includes('reject')) cls = 'no';
-      return `<span class="pill ${cls}">${escapeHtml(s)}</span>`;
+  // ============================================================
+  // GLOBAL STATE
+  // ============================================================
+  let globalData     = null;   // raw rows from getDashboardData()
+  let approvedLeaves = [];     // parsed approved leave objects
+  let calYear        = new Date().getFullYear();
+  let calMonth       = new Date().getMonth(); // 0-based
+
+  // Pool of colors for employee chips (cycles if more than 12)
+  const CHIP_COLORS = [
+    { bg: '#dbeafe', text: '#1d4ed8', border: '#3b82f6' },
+    { bg: '#dcfce7', text: '#166534', border: '#22c55e' },
+    { bg: '#fce7f3', text: '#9d174d', border: '#ec4899' },
+    { bg: '#fef3c7', text: '#92400e', border: '#f59e0b' },
+    { bg: '#ede9fe', text: '#5b21b6', border: '#8b5cf6' },
+    { bg: '#ffedd5', text: '#9a3412', border: '#f97316' },
+    { bg: '#e0f2fe', text: '#0c4a6e', border: '#0ea5e9' },
+    { bg: '#d1fae5', text: '#065f46', border: '#10b981' },
+    { bg: '#fae8ff', text: '#701a75', border: '#d946ef' },
+    { bg: '#fee2e2', text: '#991b1b', border: '#ef4444' },
+    { bg: '#f0fdf4', text: '#14532d', border: '#16a34a' },
+    { bg: '#fff7ed', text: '#7c2d12', border: '#ea580c' },
+  ];
+  const empColorMap = {}; // nama → color index
+
+  function getEmpColor(nama) {
+    if (!(nama in empColorMap)) {
+      empColorMap[nama] = Object.keys(empColorMap).length % CHIP_COLORS.length;
+    }
+    return CHIP_COLORS[empColorMap[nama]];
+  }
+
+  // ============================================================
+  // 1. LOAD DATA
+  // ============================================================
+  window.onload = loadData;
+
+  async function loadData() {
+    const btn = document.getElementById('btnText');
+    if (btn) btn.innerText = 'Loading...';
+    try {
+      const data = await apiCall('getDashboardData');
+      onDataLoaded(data);
+    } catch (err) {
+      if (btn) btn.innerText = 'Refresh Data';
+      alert('Gagal memuat data: ' + err.message);
+    }
+  }
+
+  function onDataLoaded(data) {
+    const btn = document.getElementById('btnText');
+    if (btn) btn.innerText = 'Refresh Data';
+    globalData = data;
+    approvedLeaves = parseApprovedLeaves(data);
+    showData(data);
+    renderCalendar();
+  }
+
+  // ============================================================
+  // 2. PARSE LEAVES (dari raw rows ke objek dengan mulai/selesai)
+  // ============================================================
+  function parseApprovedLeaves(data) {
+    if (!data || !data.rows) return [];
+    const result = [];
+    data.rows.forEach((row, idx) => {
+      if (!row[1]) return;
+      const spv = (row[6] || '').toLowerCase();
+      const atasan  = (row[7] || '').toLowerCase();
+      const hrd = (row[8] || '').toLowerCase();
+      const fullyApproved =
+        spv === 'approved' &&
+        (atasan === 'approved' || atasan.includes('auto skip')) &&
+        hrd === 'approved';
+      if (!fullyApproved) return;
+
+      const nama   = row[1];
+      const divisi = row[2] || '-';
+      const alasan = row[4] || '-';
+      const backup = row[5] || '-';
+      const durasi = Number(row[11]) || 1;
+      const tglRaw = row[3] || '';
+
+      const period = parsePeriod(tglRaw, durasi);
+      if (!period) return;
+
+      result.push({
+        nama, divisi, alasan, backup, durasi,
+        mulai   : period.mulai,
+        selesai : period.selesai,
+        tglLabel: tglRaw,
+        colorIdx: idx % CHIP_COLORS.length
+      });
+    });
+    return result;
+  }
+
+  /**
+   * Parses "DD-MM-YYYY s/d DD-MM-YYYY" atau "DD-MM-YYYY".
+   * Returns { mulai: Date, selesai: Date } or null.
+   */
+  function parsePeriod(raw, durasi) {
+    if (!raw) return null;
+    const str = raw.toString().trim();
+
+    if (str.toLowerCase().includes('s/d')) {
+      const parts = str.split(/s\/d/i);
+      const m = parseDMY(parts[0].trim());
+      const s = parseDMY(parts[1].trim());
+      if (!m || !s) return null;
+      return { mulai: m, selesai: s };
     }
 
-    function renderRows() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const filtered = !q ? allRows : allRows.filter(r =>
-        String(r[0] || '').toLowerCase().includes(q) ||
-        String(r[1] || '').toLowerCase().includes(q) ||
-        String(r[2] || '').toLowerCase().includes(q)
-      );
+    const m = parseDMY(str);
+    if (!m) return null;
+    const s = new Date(m);
+    s.setDate(s.getDate() + Math.max(durasi - 1, 0));
+    return { mulai: m, selesai: s };
+  }
 
-      const tbody = document.getElementById('tableBody');
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" class="muted">Tidak ada data yang cocok.</td></tr>';
-        return;
+  /**
+   * Parse "DD-MM-YYYY" atau ISO string ke Date.
+   * Jam di-set ke 12:00 agar tidak ada masalah DST.
+   */
+  function parseDMY(str) {
+    if (!str) return null;
+    // DD-MM-YYYY atau DD/MM/YYYY
+    const dm = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+    if (dm) {
+      return new Date(Number(dm[3]), Number(dm[2]) - 1, Number(dm[1]), 12, 0, 0);
+    }
+    // YYYY-MM-DD (ISO)
+    const iso = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+    if (iso) {
+      return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), 12, 0, 0);
+    }
+    // Fallback
+    const d = new Date(str);
+    if (!isNaN(d.getTime())) {
+      d.setHours(12, 0, 0, 0);
+      return d;
+    }
+    return null;
+  }
+
+  /**
+   * Returns true if date d (YYYY-MM-DD string) is inside leave period.
+   */
+  function isInsidePeriod(leave, year, month, day) {
+    const target = new Date(year, month, day, 12, 0, 0);
+    return target >= leave.mulai && target <= leave.selesai;
+  }
+
+  /**
+   * Returns list of leaves active on a given year/month/day.
+   */
+  function getLeavesForDay(year, month, day) {
+    return approvedLeaves.filter(l => isInsidePeriod(l, year, month, day));
+  }
+
+  // ============================================================
+  // 3. RENDER TABLE VIEW
+  // ============================================================
+  function showData(data) {
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+
+    if (!data || !data.rows || data.rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-5 text-muted">Belum ada data pengajuan.</td></tr>';
+      updateStats(0, 0, 0, 0);
+      return;
+    }
+
+    let pending = 0, approved = 0, rejected = 0;
+
+    data.rows.forEach(row => {
+      if (!row[1]) return;
+      const tr = document.createElement('tr');
+      tr.dataset.nama   = (row[1] || '').toLowerCase();
+      tr.dataset.divisi = (row[2] || '').toLowerCase();
+
+      let displayTgl = 'Data Lama', displayJam = '';
+      if (row[12]) {
+        const d = new Date(row[12]);
+        if (!isNaN(d.getTime())) {
+          displayTgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+          displayJam = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        }
       }
 
-      tbody.innerHTML = filtered.map(r => `
-        <tr>
-          <td><code>${escapeHtml(r[0])}</code></td>
-          <td><strong>${escapeHtml(r[1])}</strong></td>
-          <td>${escapeHtml(r[2])}</td>
-          <td>${escapeHtml(r[3])}</td>
-          <td>${escapeHtml(r[11])} hari</td>
-          <td>${escapeHtml(r[4])}</td>
-          <td>${escapeHtml(r[5] || '-')}</td>
-          <td>${statusPill(r[6])}</td>
-          <td>${statusPill(r[7])}</td>
-          <td>${statusPill(r[8])}</td>
-        </tr>
-      `).join('');
-    }
+      const sSpv = row[6] || 'Pending';
+      const sAtasan = row[7] || 'Pending';
+      const sHRD = row[8] || 'Pending';
 
-    async function loadData() {
-      const tbody = document.getElementById('tableBody');
-      tbody.innerHTML = '<tr><td colspan="10" class="muted">Memuat data...</td></tr>';
-      try {
-        const res = await apiCall('getDashboardData');
-        if (res && res.error) throw new Error(res.error);
-        allRows = (res && res.rows) || [];
-        document.getElementById('totalBadge').textContent = `Total: ${allRows.length} pengajuan`;
-        renderRows();
-      } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="10" class="muted">${escapeHtml(err.message)}</td></tr>`;
+      const isRejected = [sSpv, sAtasan, sHRD].some(s => s === 'Rejected');
+      const isApproved = sHRD === 'Approved';
+
+      if (isRejected) { rejected++; tr.dataset.status = 'rejected'; }
+      else if (isApproved) { approved++; tr.dataset.status = 'approved'; }
+      else { pending++; tr.dataset.status = 'pending'; }
+
+      const badge = val => {
+        const isAutoSkip = val.toLowerCase().includes('auto skip');
+        let cls = isAutoSkip ? 'bg-autoskip'
+                : val === 'Approved' ? 'bg-approved'
+                : val === 'Rejected' ? 'bg-rejected'
+                : 'bg-pending';
+        const label = isAutoSkip ? 'Auto Skip' : val;
+        return `<span class="status-badge ${cls}">${escapeHtml(label)}</span>`;
+      };
+
+      tr.innerHTML = `
+        <td>
+          <div class="small text-primary fw-bold">${escapeHtml(displayTgl)}</div>
+          <div class="fw-bold text-dark">${escapeHtml(row[1])}</div>
+          <div class="small text-muted">${escapeHtml(row[2] || '-')}</div>
+          ${displayJam ? `<div class="small text-muted">🕐 ${escapeHtml(displayJam)}</div>` : ''}
+        </td>
+        <td>
+          <div class="small fw-bold text-primary">${escapeHtml(row[3])}</div>
+          <div class="small text-muted" style="max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(row[4] || '-')}</div>
+          ${row[5] ? `<div class="small text-muted">🔄 ${escapeHtml(row[5])}</div>` : ''}
+        </td>
+        <td class="text-center">${badge(sSpv)}</td>
+        <td class="text-center">${badge(sAtasan)}</td>
+        <td class="text-center">${badge(sHRD)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    updateStats(data.rows.filter(r => r[1]).length, pending, approved, rejected);
+  }
+
+  function updateStats(total, pending, approved, rejected) {
+    document.getElementById('totalCuti').innerText   = total;
+    document.getElementById('pendingCuti').innerText  = pending;
+    document.getElementById('approvedCuti').innerText = approved;
+    document.getElementById('rejectedCuti').innerText = rejected;
+  }
+
+  // ============================================================
+  // 4. FILTER TABLE
+  // ============================================================
+  function filterTable() {
+    const q      = (document.getElementById('searchBox').value || '').toLowerCase().trim();
+    const status = (document.getElementById('statusFilter').value || '').toLowerCase();
+    const rows   = document.querySelectorAll('#tableBody tr[data-nama]');
+
+    rows.forEach(tr => {
+      const matchName   = !q || tr.dataset.nama.includes(q) || tr.dataset.divisi.includes(q);
+      const matchStatus = !status || tr.dataset.status === status;
+      tr.style.display  = matchName && matchStatus ? '' : 'none';
+    });
+  }
+
+  // ============================================================
+  // 5. RENDER CALENDAR
+  // ============================================================
+  const MONTH_NAMES = [
+    'Januari','Februari','Maret','April','Mei','Juni',
+    'Juli','Agustus','September','Oktober','November','Desember'
+  ];
+  const DAY_NAMES = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+
+  function renderCalendar() {
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+
+    document.getElementById('calTitle').innerText =
+      MONTH_NAMES[calMonth] + ' ' + calYear;
+
+    const today  = new Date();
+    const todayY = today.getFullYear();
+    const todayM = today.getMonth();
+    const todayD = today.getDate();
+
+    // First day of month (0=Sun … 6=Sat)
+    const firstDow = new Date(calYear, calMonth, 1).getDay();
+    // Last date of month
+    const lastDate = new Date(calYear, calMonth + 1, 0).getDate();
+    // Last date of previous month
+    const prevLastDate = new Date(calYear, calMonth, 0).getDate();
+
+    // Total cells = 6 rows × 7 cols = 42
+    const TOTAL_CELLS = 42;
+
+    let monthTotal = 0;
+
+    for (let i = 0; i < TOTAL_CELLS; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'cal-cell';
+
+      let cellYear = calYear, cellMonth = calMonth, cellDay;
+      let isOther  = false;
+
+      if (i < firstDow) {
+        // Previous month
+        cellDay    = prevLastDate - firstDow + 1 + i;
+        cellMonth  = calMonth - 1;
+        cellYear   = calMonth === 0 ? calYear - 1 : calYear;
+        if (cellMonth < 0) cellMonth = 11;
+        isOther    = true;
+        cell.classList.add('other-month');
+      } else if (i - firstDow >= lastDate) {
+        // Next month
+        cellDay   = i - firstDow - lastDate + 1;
+        cellMonth = calMonth + 1;
+        cellYear  = calMonth === 11 ? calYear + 1 : calYear;
+        if (cellMonth > 11) cellMonth = 0;
+        isOther   = true;
+        cell.classList.add('other-month');
+      } else {
+        cellDay = i - firstDow + 1;
       }
+
+      // DOW (0=Sun,6=Sat)
+      const dow = i % 7;
+      if (dow === 0 || dow === 6) cell.classList.add('weekend-cell');
+
+      // Today marker
+      if (!isOther && cellDay === todayD && cellMonth === todayM && cellYear === todayY) {
+        cell.classList.add('today');
+      }
+
+      // Date number
+      const numEl = document.createElement('div');
+      numEl.className = 'cal-date-num';
+      numEl.innerText = cellDay;
+      cell.appendChild(numEl);
+
+      // Get leaves for this day
+      const leaves = isOther ? [] : getLeavesForDay(cellYear, cellMonth, cellDay);
+      if (leaves.length > 0) {
+        cell.classList.add('has-event');
+        monthTotal += leaves.length;
+
+        const MAX_CHIPS = 2;
+        leaves.slice(0, MAX_CHIPS).forEach(leave => {
+          const c    = getEmpColor(leave.nama);
+          const chip = document.createElement('span');
+          chip.className   = 'emp-chip';
+          chip.style.background = c.bg;
+          chip.style.color      = c.text;
+          chip.title = leave.nama + ' — ' + leave.divisi;
+          chip.innerText = leave.nama.split(' ')[0]; // first name only
+          cell.appendChild(chip);
+        });
+
+        if (leaves.length > MAX_CHIPS) {
+          const more = document.createElement('span');
+          more.className = 'more-chip';
+          more.innerText = `+${leaves.length - MAX_CHIPS} lainnya`;
+          cell.appendChild(more);
+        }
+
+        // Click handler → modal
+        const captureY = cellYear, captureM = cellMonth, captureD = cellDay;
+        const captureLeaves = leaves;
+        cell.addEventListener('click', () => openDayModal(captureY, captureM, captureD, captureLeaves));
+      }
+
+      grid.appendChild(cell);
     }
 
-    document.getElementById('searchInput').addEventListener('input', renderRows);
-    document.getElementById('btnRefresh').addEventListener('click', loadData);
-    loadData();
+    document.getElementById('calMonthTotal').innerText = approvedLeaves.filter(l => {
+      const y1 = l.mulai.getFullYear(), m1 = l.mulai.getMonth();
+      const y2 = l.selesai.getFullYear(), m2 = l.selesai.getMonth();
+      return (y1 === calYear && m1 === calMonth) || (y2 === calYear && m2 === calMonth);
+    }).length;
+  }
+
+  function shiftMonth(delta) {
+    calMonth += delta;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    if (calMonth < 0)  { calMonth = 11; calYear--; }
+    renderCalendar();
+  }
+
+  function goToToday() {
+    const now = new Date();
+    calYear  = now.getFullYear();
+    calMonth = now.getMonth();
+    renderCalendar();
+  }
+
+  // ============================================================
+  // 6. DAY MODAL
+  // ============================================================
+  function openDayModal(year, month, day, leaves) {
+    const dateObj = new Date(year, month, day);
+    const dayName = DAY_NAMES[dateObj.getDay()];
+    const dateStr = `${String(day).padStart(2,'0')} ${MONTH_NAMES[month]} ${year}`;
+
+    document.getElementById('modalDayTitle').innerText =
+      `${dayName}, ${dateStr}`;
+    document.getElementById('modalSubtitle').innerText =
+      `${leaves.length} karyawan cuti`;
+
+    const body = document.getElementById('modalBody');
+    body.innerHTML = '';
+
+    leaves.forEach(leave => {
+      const c    = getEmpColor(leave.nama);
+      const card = document.createElement('div');
+      card.className  = 'emp-detail-card';
+      card.style.borderLeftColor = c.border;
+      card.style.background      = c.bg + '80'; // semi-transparent
+
+      card.innerHTML = `
+        <div class="emp-detail-name" style="color:${c.text};">${escapeHtml(leave.nama)}</div>
+        <div class="emp-detail-meta">
+          🏢 ${escapeHtml(leave.divisi)} &nbsp;|&nbsp; ⏱️ ${escapeHtml(leave.durasi)} hari
+          &nbsp;|&nbsp; 📅 ${escapeHtml(leave.tglLabel)}
+        </div>
+        <div class="emp-detail-reason">📝 "${escapeHtml(leave.alasan)}"</div>
+        ${leave.backup && leave.backup !== '-'
+          ? `<div class="emp-detail-meta mt-1">🔄 Backup: <strong>${escapeHtml(leave.backup)}</strong></div>`
+          : ''}
+      `;
+      body.appendChild(card);
+    });
+
+    const modal = new bootstrap.Modal(document.getElementById('dayModal'));
+    modal.show();
+  }
+
+  // ============================================================
+  // 7. VIEW SWITCHER
+  // ============================================================
+  function switchView(view) {
+    const tableView      = document.getElementById('tableView');
+    const calendarView   = document.getElementById('calendarView');
+    const tableToolbar   = document.getElementById('tableToolbar');
+    const tabTable       = document.getElementById('tabTable');
+    const tabCalendar    = document.getElementById('tabCalendar');
+
+    if (view === 'table') {
+      tableView.classList.remove('d-none');
+      calendarView.classList.add('d-none');
+      tableToolbar.classList.remove('d-none');
+      tabTable.classList.add('active');
+      tabCalendar.classList.remove('active');
+    } else {
+      tableView.classList.add('d-none');
+      calendarView.classList.remove('d-none');
+      tableToolbar.classList.add('d-none');
+      tabTable.classList.remove('active');
+      tabCalendar.classList.add('active');
+      renderCalendar(); // re-render jika data sudah ada
+    }
+  }
+
   </script>
 </body>
 </html>
