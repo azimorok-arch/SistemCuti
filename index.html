@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Pengajuan Cuti - ESEMKA</title>
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <style>
+    :root {
+      --primary: #1e3c72;
+      --primary-light: #2a5298;
+      --accent: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --info: #0284c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+    }
+    .topbar h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    .topbar p { margin: 2px 0 0; font-size: 0.82rem; opacity: 0.85; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge-conn {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .badge-conn.ok { background: #16a34a; color: #fff; }
+    .badge-conn.err { background: #dc2626; color: #fff; }
+    .nav-link {
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .nav-link:hover { background: rgba(255, 255, 255, 0.25); }
+    .container {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .input-group { display: flex; gap: 8px; }
+    .input-group input { flex: 1; }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; width: 100%; padding: 12px; font-size: 0.96rem; }
+    .btn-outline { background: #e2e8f0; color: #1e293b; }
+    .user-box {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+    .user-box.show { display: grid; }
+    .user-stat small { display: block; color: var(--muted); font-size: 0.76rem; }
+    .user-stat strong { font-size: 0.95rem; }
+    .alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+    .alert.show { display: block; }
+    .alert.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .alert.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert.info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; color: #475569; font-weight: 700; }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .pill.success { background: #dcfce7; color: #166534; }
+    .pill.warning { background: #fef3c7; color: #92400e; }
+    .pill.danger { background: #fee2e2; color: #991b1b; }
+    .pill.info { background: #e0f2fe; color: #075985; }
+    .pill.primary { background: #dbeafe; color: #1e40af; }
+    .table-wrap { overflow-x: auto; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>SISTEM PENGAJUAN CUTI - ESEMKA</h1>
+      <p>3 Level Approval (Supervisor &rarr; Atasan &rarr; HRD)</p>
+    </div>
+    <div class="topbar-right">
+      <span id="connBadge" class="badge-conn">Memeriksa API...</span>
+      <a href="dashboard.html" class="nav-link">Dashboard HRD</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>1. Verifikasi Email Karyawan</h2>
+      <div id="alertBox" class="alert"></div>
+      <div class="field">
+        <label for="emailInput">Email Terdaftar</label>
+        <div class="input-group">
+          <input type="email" id="emailInput" placeholder="nama@perusahaan.com" autocomplete="email">
+          <button type="button" id="btnCek" class="btn-primary">Cek Data</button>
+        </div>
+      </div>
+
+      <div id="userBox" class="user-box">
+        <div class="user-stat"><small>Nama</small><strong id="uNama">-</strong></div>
+        <div class="user-stat"><small>Divisi</small><strong id="uDivisi">-</strong></div>
+        <div class="user-stat"><small>Supervisor</small><strong id="uSpv">-</strong></div>
+        <div class="user-stat"><small>Sisa Cuti</small><strong id="uSisa">-</strong></div>
+      </div>
+    </section>
+
+    <section id="formCard" class="card" style="display:none;">
+      <h2>2. Formulir Pengajuan Cuti</h2>
+      <form id="leaveForm">
+        <div class="row">
+          <div class="field">
+            <label for="tglMulai">Tanggal Mulai</label>
+            <input type="date" id="tglMulai" required>
+          </div>
+          <div class="field">
+            <label for="tglSelesai">Tanggal Selesai</label>
+            <input type="date" id="tglSelesai" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="backup">Petugas Backup</label>
+          <input type="text" id="backup" placeholder="Nama rekan kerja yang mem-backup" required>
+        </div>
+        <div class="field">
+          <label for="alasan">Alasan Cuti</label>
+          <textarea id="alasan" rows="3" placeholder="Tuliskan keperluan cuti Anda..." required></textarea>
+        </div>
+        <button type="submit" id="btnSubmit" class="btn-success">Kirim Pengajuan Cuti</button>
+      </form>
+    </section>
+
+    <section id="historyCard" class="card" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;">3. Riwayat Pengajuan Anda</h2>
+        <button type="button" id="btnRefreshHistory" class="btn-outline" style="padding:6px 12px;font-size:0.8rem;">Muat Ulang</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Periode</th>
+              <th>Durasi</th>
+              <th>Alasan</th>
+              <th>Status</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="6" class="muted">Memuat riwayat...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const { apiCall, getExternalApiUrl, isGasEnvironment, escapeHtml } = window.CutiApi;
+    let verifiedEmail = '';
+
+    function updateConnBadge() {
+      const badge = document.getElementById('connBadge');
+      if (isGasEnvironment() || getExternalApiUrl()) {
+        badge.textContent = 'Terhubung Backend API';
+        badge.className = 'badge-conn ok';
+      } else {
+        badge.textContent = 'API_URL Belum Diisi';
+        badge.className = 'badge-conn err';
+      }
+    }
+
+    function showAlert(msg, type) {
+      const box = document.getElementById('alertBox');
+      box.textContent = msg;
+      box.className = 'alert show ' + (type || 'info');
+    }
+
+    async function cekEmail() {
+      const email = document.getElementById('emailInput').value.trim();
+      if (!email) {
+        showAlert('Masukkan email terlebih dahulu.', 'error');
+        return;
+      }
+      const btn = document.getElementById('btnCek');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+      try {
+        const res = await apiCall('checkEmailKaryawan', { email });
+        if (!res || !res.success) {
+          verifiedEmail = '';
+          document.getElementById('userBox').classList.remove('show');
+          document.getElementById('formCard').style.display = 'none';
+          document.getElementById('historyCard').style.display = 'none';
+          showAlert((res && res.message) || 'Email tidak terdaftar.', 'error');
+          return;
+        }
+        verifiedEmail = res.data.email;
+        document.getElementById('uNama').textContent = res.data.nama;
+        document.getElementById('uDivisi').textContent = res.data.divisi;
+        document.getElementById('uSpv').textContent = res.data.supervisor;
+        document.getElementById('uSisa').textContent = res.data.sisaCuti + ' hari';
+        document.getElementById('userBox').classList.add('show');
+        document.getElementById('formCard').style.display = 'block';
+        document.getElementById('historyCard').style.display = 'block';
+        showAlert('Data karyawan ditemukan. Silakan isi form atau lihat riwayat di bawah.', 'success');
+        loadRiwayat();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Cek Data';
+      }
+    }
+
+    async function loadRiwayat() {
+      if (!verifiedEmail) return;
+      const tbody = document.getElementById('historyBody');
+      tbody.innerHTML = '<tr><td colspan="6" class="muted">Memuat riwayat...</td></tr>';
+      try {
+        const res = await apiCall('getRiwayatCutiKaryawan', { email: verifiedEmail });
+        if (!res || !res.success) {
+          tbody.innerHTML = `<tr><td colspan="6" class="muted">${escapeHtml((res && res.message) || 'Gagal memuat riwayat.')}</td></tr>`;
+          return;
+        }
+        if (!res.rows || res.rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="muted">Belum ada riwayat pengajuan cuti.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = res.rows.map(r => `
+          <tr>
+            <td><code>${escapeHtml(r.id)}</code></td>
+            <td>${escapeHtml(r.periode)}</td>
+            <td>${escapeHtml(r.durasi)} hari</td>
+            <td>${escapeHtml(r.alasan)}</td>
+            <td><span class="pill ${escapeHtml(r.statusClass)}">${escapeHtml(r.statusOverall)}</span></td>
+            <td>${escapeHtml(r.keterangan)}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="muted">${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    document.getElementById('btnCek').addEventListener('click', cekEmail);
+    document.getElementById('emailInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); cekEmail(); }
+    });
+    document.getElementById('btnRefreshHistory').addEventListener('click', loadRiwayat);
+
+    document.getElementById('leaveForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!verifiedEmail) return;
+
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      try {
+        const msg = await apiCall('ajukanCuti', {
+          emailUser: verifiedEmail,
+          tglMulai: document.getElementById('tglMulai').value,
+          tglSelesai: document.getElementById('tglSelesai').value,
+          backup: document.getElementById('backup').value.trim(),
+          alasan: document.getElementById('alasan').value.trim(),
+        });
+        const isErr = String(msg).startsWith('Error:') || String(msg).startsWith('Gagal:');
+        showAlert(String(msg), isErr ? 'error' : 'success');
+        if (!isErr) {
+          document.getElementById('leaveForm').reset();
+          loadRiwayat();
+        }
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Pengajuan Cuti';
+      }
+    });
+
+    updateConnBadge();
+  </script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approval Cuti - ESEMKA</title>
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <style>
+    :root {
+      --primary: #1e3c72;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    .header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: #fff;
+      padding: 22px 24px;
+      text-align: center;
+    }
+    .header h1 { margin: 0; font-size: 1.2rem; }
+    .header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.85; }
+    .body { padding: 24px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin-bottom: 18px; }
+    td { padding: 10px 0; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    td:first-child { color: var(--muted); width: 38%; }
+    td:last-child { font-weight: 600; }
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-approve { background: var(--success); color: #fff; }
+    .btn-reject { background: var(--danger); color: #fff; }
+    .state-box { text-align: center; padding: 20px 10px; }
+    .state-box h2 { margin: 0 0 8px; font-size: 1.15rem; }
+    .state-box p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .result-msg {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .result-msg.show { display: block; }
+    .result-msg.ok { background: #dcfce7; color: #166534; }
+    .result-msg.err { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>APPROVAL CUTI ESEMKA</h1>
+      <p id="roleSubtitle">Memuat data pengajuan...</p>
+    </div>
+    <div class="body" id="content">
+      <div class="state-box">
+        <p>Mengambil detail pengajuan dari server...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { apiCall, escapeHtml } = window.CutiApi;
+    const params = new URLSearchParams(window.location.search);
+    const reqId = (params.get('id') || '').trim();
+    const reqRole = (params.get('role') || '').trim();
+
+    async function init() {
+      const content = document.getElementById('content');
+      const subtitle = document.getElementById('roleSubtitle');
+
+      if (!reqId || !reqRole) {
+        subtitle.textContent = 'Parameter Tidak Valid';
+        content.innerHTML = '<div class="state-box"><h2 style="color:#dc2626;">Link Tidak Lengkap</h2><p>ID atau Role approval tidak ditemukan pada URL.</p></div>';
+        return;
+      }
+
+      subtitle.textContent = `Tahap Persetujuan: ${reqRole}`;
+
+      try {
+        const res = await apiCall('getApprovalDetail', { id: reqId, role: reqRole });
+        if (!res || !res.valid) {
+          content.innerHTML = `
+            <div class="state-box">
+              <h2 style="color:#dc2626;">Link Tidak Berlaku</h2>
+              <p>${escapeHtml((res && res.message) || 'Pengajuan sudah diproses sebelumnya atau tidak ditemukan.')}</p>
+            </div>`;
+          return;
+        }
+
+        const d = res.detail || {};
+        content.innerHTML = `
+          <table>
+            <tr><td>ID Pengajuan</td><td><code>${escapeHtml(reqId)}</code></td></tr>
+            <tr><td>Nama Karyawan</td><td>${escapeHtml(d.nama || '-')}</td></tr>
+            <tr><td>Divisi</td><td>${escapeHtml(d.divisi || '-')}</td></tr>
+            <tr><td>Tanggal Cuti</td><td>${escapeHtml(d.tanggal || '-')} (${escapeHtml(d.durasi || '-')} hari)</td></tr>
+            <tr><td>Alasan</td><td>${escapeHtml(d.alasan || '-')}</td></tr>
+            <tr><td>Backup</td><td>${escapeHtml(d.backup || '-')}</td></tr>
+          </table>
+          <div>
+            <label for="alasanTolak" style="font-size:0.84rem;font-weight:600;color:#334155;">Catatan / Alasan Penolakan (wajib diisi jika menolak)</label>
+            <textarea id="alasanTolak" rows="3" placeholder="Tulis alasan penolakan jika memilih Tolak..."></textarea>
+          </div>
+          <div class="actions">
+            <button type="button" id="btnYes" class="btn-approve">Setujui (Approve)</button>
+            <button type="button" id="btnNo" class="btn-reject">Tolak (Reject)</button>
+          </div>
+          <div id="resultMsg" class="result-msg"></div>
+        `;
+
+        document.getElementById('btnYes').addEventListener('click', () => submitDecision('YES'));
+        document.getElementById('btnNo').addEventListener('click', () => submitDecision('NO'));
+      } catch (err) {
+        content.innerHTML = `<div class="state-box"><h2 style="color:#dc2626;">Gagal Memuat Data</h2><p>${escapeHtml(err.message)}</p></div>`;
+      }
+    }
+
+    async function submitDecision(decision) {
+      const alasanTolak = (document.getElementById('alasanTolak').value || '').trim();
+      if (decision === 'NO' && !alasanTolak) {
+        alert('Mohon isi alasan penolakan terlebih dahulu.');
+        return;
+      }
+
+      const btnYes = document.getElementById('btnYes');
+      const btnNo = document.getElementById('btnNo');
+      const resultMsg = document.getElementById('resultMsg');
+      btnYes.disabled = true;
+      btnNo.disabled = true;
+      resultMsg.className = 'result-msg show ok';
+      resultMsg.textContent = 'Memproses keputusan Anda...';
+
+      try {
+        const msg = await apiCall('executeAction', {
+          id: reqId,
+          role: reqRole,
+          decision,
+          alasanTolak,
+        });
+        const isErr = String(msg).startsWith('Error:');
+        resultMsg.className = 'result-msg show ' + (isErr ? 'err' : 'ok');
+        resultMsg.textContent = String(msg);
+      } catch (err) {
+        resultMsg.className = 'result-msg show err';
+        resultMsg.textContent = err.message;
+        btnYes.disabled = false;
+        btnNo.disabled = false;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

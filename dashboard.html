@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HRD Dashboard - Sistem Cuti ESEMKA</title>
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <style>
+    :root {
+      --primary: #1e3c72;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .topbar {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .topbar h1 { margin: 0; font-size: 1.15rem; }
+    .nav-link {
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .container { max-width: 1200px; margin: 22px auto; padding: 0 16px 40px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    input {
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      min-width: 240px;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #2563eb;
+      color: #fff;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; color: #475569; font-weight: 700; white-space: nowrap; }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .pill.ok { background: #dcfce7; color: #166534; }
+    .pill.wait { background: #fef3c7; color: #92400e; }
+    .pill.no { background: #fee2e2; color: #991b1b; }
+    .muted { color: var(--muted); padding: 20px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>HRD DASHBOARD - SISTEM CUTI ESEMKA</h1>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <span id="totalBadge" style="font-size:0.84rem;opacity:0.9;">Memuat...</span>
+      <a href="index.html" class="nav-link">Form Pengajuan</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <input type="search" id="searchInput" placeholder="Cari nama, divisi, atau ID...">
+      <button type="button" id="btnRefresh">Refresh Data</button>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nama</th>
+              <th>Divisi</th>
+              <th>Tanggal Cuti</th>
+              <th>Durasi</th>
+              <th>Alasan</th>
+              <th>Backup</th>
+              <th>Supervisor</th>
+              <th>Atasan</th>
+              <th>HRD</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="10" class="muted">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const { apiCall, escapeHtml } = window.CutiApi;
+    let allRows = [];
+
+    function statusPill(val) {
+      const s = String(val || 'Pending');
+      const low = s.toLowerCase();
+      let cls = 'wait';
+      if (low.includes('approved')) cls = 'ok';
+      else if (low.includes('reject')) cls = 'no';
+      return `<span class="pill ${cls}">${escapeHtml(s)}</span>`;
+    }
+
+    function renderRows() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = !q ? allRows : allRows.filter(r =>
+        String(r[0] || '').toLowerCase().includes(q) ||
+        String(r[1] || '').toLowerCase().includes(q) ||
+        String(r[2] || '').toLowerCase().includes(q)
+      );
+
+      const tbody = document.getElementById('tableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="muted">Tidak ada data yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td><code>${escapeHtml(r[0])}</code></td>
+          <td><strong>${escapeHtml(r[1])}</strong></td>
+          <td>${escapeHtml(r[2])}</td>
+          <td>${escapeHtml(r[3])}</td>
+          <td>${escapeHtml(r[11])} hari</td>
+          <td>${escapeHtml(r[4])}</td>
+          <td>${escapeHtml(r[5] || '-')}</td>
+          <td>${statusPill(r[6])}</td>
+          <td>${statusPill(r[7])}</td>
+          <td>${statusPill(r[8])}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadData() {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '<tr><td colspan="10" class="muted">Memuat data...</td></tr>';
+      try {
+        const res = await apiCall('getDashboardData');
+        if (res && res.error) throw new Error(res.error);
+        allRows = (res && res.rows) || [];
+        document.getElementById('totalBadge').textContent = `Total: ${allRows.length} pengajuan`;
+        renderRows();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="10" class="muted">${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderRows);
+    document.getElementById('btnRefresh').addEventListener('click', loadData);
+    loadData();
+  </script>
+</body>
+</html>
