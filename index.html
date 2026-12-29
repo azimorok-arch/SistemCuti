@@ -415,14 +415,18 @@
       try {
         const res = await apiCall('ajukanCuti', dataInput);
         alert(res);
-        // Reset form dan alihkan ke tab Riwayat
-        document.getElementById('alasan').value = "";
-        document.getElementById('backup').value = "";
-        document.getElementById('tglMulai').value = "";
-        document.getElementById('tglSelesai').value = "";
+        const resText = String(res || '');
+        const isGagal = resText.startsWith('Gagal:') || resText.startsWith('Error:');
         btn.disabled = false;
         btn.innerText = "KIRIM PENGAJUAN";
-        pindahTab('history');
+        if (!isGagal) {
+          // Reset form dan alihkan ke tab Riwayat
+          document.getElementById('alasan').value = "";
+          document.getElementById('backup').value = "";
+          document.getElementById('tglMulai').value = "";
+          document.getElementById('tglSelesai').value = "";
+          pindahTab('history');
+        }
       } catch (err) {
         alert("Gagal mengirim: " + err.message);
         btn.disabled = false;
